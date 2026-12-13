@@ -1,11 +1,13 @@
 // Export email interfaces and providers
 export { EmailProvider, EmailData, ExtendedEmailProvider } from './EmailProvider';
 export { ConsoleEmailProvider } from './ConsoleEmailProvider';
+export { SequenzyEmailProvider } from './SequenzyEmailProvider';
 export { SmtpEmailProvider } from './SmtpEmailProvider';
 
 // Email provider factory function
 import { EmailProvider } from './EmailProvider';
 import { ConsoleEmailProvider } from './ConsoleEmailProvider';
+import { SequenzyEmailProvider } from './SequenzyEmailProvider';
 import { SmtpEmailProvider } from './SmtpEmailProvider';
 import { env } from '../../config/env';
 
@@ -30,6 +32,19 @@ export function createEmailProvider(): EmailProvider {
         return new ResendEmailProvider(env.RESEND_API_KEY);
       } catch (error) {
         console.warn('Resend configuration incomplete, falling back to console provider:', (error as Error).message);
+        return new ConsoleEmailProvider();
+      }
+    case 'sequenzy':
+      try {
+        if (!env.SEQUENZY_API_KEY) {
+          throw new Error('SEQUENZY_API_KEY is not configured');
+        }
+        if (!env.EMAIL_FROM) {
+          throw new Error('EMAIL_FROM is not configured');
+        }
+        return new SequenzyEmailProvider(env.SEQUENZY_API_KEY, env.EMAIL_FROM);
+      } catch (error) {
+        console.warn('Sequenzy configuration incomplete, falling back to console provider:', (error as Error).message);
         return new ConsoleEmailProvider();
       }
     case 'smtp':
